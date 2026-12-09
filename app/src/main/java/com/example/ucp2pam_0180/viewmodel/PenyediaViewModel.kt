@@ -14,6 +14,7 @@ object PenyediaViewModel {
         initializer { RegisterViewModel(aplikasiTernak().container.authRepository) }
         initializer { HomeViewModel(aplikasiTernak().container.hewanRepository) }
         initializer { DetailViewModel(createSavedStateHandle(), aplikasiTernak().container.hewanRepository) }
+        initializer { FormViewModel(createSavedStateHandle(), aplikasiTernak().container.hewanRepository) }
     }
 }
 
