@@ -10,6 +10,7 @@ import com.example.ucp2pam_0180.repository.HewanRepository
 import com.example.ucp2pam_0180.utils.ErrorHandler
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 sealed interface HomeUiState {
@@ -31,6 +32,9 @@ class HomeViewModel(private val hewanRepository: HewanRepository) : ViewModel() 
     var sessionExpired by mutableStateOf(false)
         private set
 
+    var searchQuery by mutableStateOf("")
+        private set
+
     private var loadJob: Job? = null
 
     fun loadHewan() {
@@ -38,10 +42,20 @@ class HomeViewModel(private val hewanRepository: HewanRepository) : ViewModel() 
         loadJob = viewModelScope.launch { fetchHewan() }
     }
 
+    /** Search dijalankan 400 ms setelah user berhenti mengetik (debounce) */
+    fun onSearchChange(query: String) {
+        searchQuery = query
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            delay(400)
+            fetchHewan()
+        }
+    }
+
     private suspend fun fetchHewan() {
         if (uiState is HomeUiState.Success) isRefreshing = true else uiState = HomeUiState.Loading
         try {
-            uiState = HomeUiState.Success(hewanRepository.getAll())
+            uiState = HomeUiState.Success(hewanRepository.getAll(searchQuery))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
