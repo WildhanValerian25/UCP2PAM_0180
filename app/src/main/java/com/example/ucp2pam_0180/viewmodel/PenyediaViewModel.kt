@@ -1,6 +1,7 @@
 package com.example.ucp2pam_0180.viewmodel
 
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -12,6 +13,7 @@ object PenyediaViewModel {
         initializer { LoginViewModel(aplikasiTernak().container.authRepository) }
         initializer { RegisterViewModel(aplikasiTernak().container.authRepository) }
         initializer { HomeViewModel(aplikasiTernak().container.hewanRepository) }
+        initializer { DetailViewModel(createSavedStateHandle(), aplikasiTernak().container.hewanRepository) }
     }
 }
 
