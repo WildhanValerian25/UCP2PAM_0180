@@ -38,7 +38,7 @@ class FormViewModel(
     private val hewanRepository: HewanRepository
 ) : ViewModel() {
 
-    private val hewanId: Int = savedStateHandle[DestinasiForm.HEWAN_ID] ?: DestinasiForm.TANPA_ID
+    private val hewanId: Int = savedStateHandle.get<Int>(DestinasiForm.HEWAN_ID) ?: DestinasiForm.TANPA_ID
     val isEdit: Boolean = hewanId != DestinasiForm.TANPA_ID
 
     var form by mutableStateOf(HewanFormState())

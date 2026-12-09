@@ -100,9 +100,7 @@ fun FormScreen(
     ) { innerPadding ->
         if (viewModel.isLoading) {
             LoadingView(modifier = Modifier.padding(innerPadding))
-            return@Scaffold
-        }
-        Column(
+        } else Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -115,7 +113,7 @@ fun FormScreen(
                 onValueChange = viewModel::onNamaChange,
                 label = { Text("Nama Hewan *") },
                 isError = errors.nama != null,
-                supportingText = errors.nama?.let { { Text(it) } },
+                supportingText = { errors.nama?.let { Text(it) } },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth()
@@ -126,7 +124,7 @@ fun FormScreen(
                 onValueChange = viewModel::onJenisChange,
                 label = { Text("Jenis Hewan *") },
                 isError = errors.jenis != null,
-                supportingText = errors.jenis?.let { { Text(it) } },
+                supportingText = { errors.jenis?.let { Text(it) } },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth()
@@ -171,7 +169,7 @@ fun FormScreen(
                 label = { Text("Harga *") },
                 prefix = { Text("Rp ") },
                 isError = errors.harga != null,
-                supportingText = errors.harga?.let { { Text(it) } },
+                supportingText = { errors.harga?.let { Text(it) } },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth()
