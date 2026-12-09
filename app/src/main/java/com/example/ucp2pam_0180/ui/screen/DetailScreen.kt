@@ -1,5 +1,6 @@
 package com.example.ucp2pam_0180.ui.screen
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -21,18 +23,26 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ucp2pam_0180.data.model.Hewan
+import com.example.ucp2pam_0180.ui.components.ConfirmDialog
 import com.example.ucp2pam_0180.ui.components.ErrorView
 import com.example.ucp2pam_0180.ui.components.LoadingView
 import com.example.ucp2pam_0180.ui.components.StatusBadge
@@ -52,12 +62,28 @@ fun DetailScreen(
     onSessionExpired: () -> Unit,
     viewModel: DetailViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    val context = LocalContext.current
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     // Muat ulang setiap halaman tampil (misal setelah kembali dari Edit)
     LaunchedEffect(Unit) { viewModel.loadHewan() }
 
     LaunchedEffect(viewModel.sessionExpired) {
         if (viewModel.sessionExpired) onSessionExpired()
+    }
+
+    LaunchedEffect(viewModel.deleteSuccess) {
+        viewModel.deleteSuccess?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            onDeleted()
+        }
+    }
+
+    LaunchedEffect(viewModel.deleteError) {
+        viewModel.deleteError?.let {
+            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            viewModel.clearDeleteError()
+        }
     }
 
     Scaffold(
@@ -74,6 +100,9 @@ fun DetailScreen(
                         IconButton(onClick = { onEditClick(viewModel.hewanId) }) {
                             Icon(Icons.Filled.Edit, contentDescription = "Edit")
                         }
+                        IconButton(onClick = { showDeleteDialog = true }, enabled = !viewModel.isDeleting) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Hapus")
+                        }
                     }
                 }
             )
@@ -89,17 +118,35 @@ fun DetailScreen(
                 is DetailUiState.Error -> ErrorView(message = state.message, onRetry = viewModel::loadHewan)
                 is DetailUiState.Success -> DetailContent(
                     hewan = state.hewan,
-                    onEditClick = { onEditClick(state.hewan.id) }
+                    onEditClick = { onEditClick(state.hewan.id) },
+                    onDeleteClick = { showDeleteDialog = true },
+                    isDeleting = viewModel.isDeleting
                 )
             }
         }
+    }
+
+    if (showDeleteDialog) {
+        val nama = (viewModel.uiState as? DetailUiState.Success)?.hewan?.nama.orEmpty()
+        ConfirmDialog(
+            title = "Hapus Data",
+            message = "Yakin ingin menghapus \"$nama\"? Data yang dihapus tidak dapat dikembalikan.",
+            confirmText = "Hapus",
+            onConfirm = {
+                showDeleteDialog = false
+                viewModel.deleteHewan()
+            },
+            onDismiss = { showDeleteDialog = false }
+        )
     }
 }
 
 @Composable
 private fun DetailContent(
     hewan: Hewan,
-    onEditClick: () -> Unit
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit,
+    isDeleting: Boolean
 ) {
     Column(
         modifier = Modifier
@@ -108,6 +155,7 @@ private fun DetailContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        if (isDeleting) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
@@ -149,6 +197,14 @@ private fun DetailContent(
         Button(onClick = onEditClick, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Filled.Edit, contentDescription = null)
             Text("  Edit Data")
+        }
+        OutlinedButton(
+            onClick = onDeleteClick,
+            enabled = !isDeleting,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+            Text("  Hapus Data", color = MaterialTheme.colorScheme.error)
         }
     }
 }

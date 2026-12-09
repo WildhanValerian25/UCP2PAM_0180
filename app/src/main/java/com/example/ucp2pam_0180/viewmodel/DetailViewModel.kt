@@ -33,6 +33,16 @@ class DetailViewModel(
     var sessionExpired by mutableStateOf(false)
         private set
 
+    var isDeleting by mutableStateOf(false)
+        private set
+
+    /** Terisi pesan sukses setelah data berhasil dihapus */
+    var deleteSuccess by mutableStateOf<String?>(null)
+        private set
+
+    var deleteError by mutableStateOf<String?>(null)
+        private set
+
     fun loadHewan() {
         viewModelScope.launch {
             uiState = DetailUiState.Loading
@@ -45,5 +55,26 @@ class DetailViewModel(
                 DetailUiState.Error(ErrorHandler.getMessage(e))
             }
         }
+    }
+
+    fun deleteHewan() {
+        viewModelScope.launch {
+            isDeleting = true
+            deleteError = null
+            try {
+                deleteSuccess = hewanRepository.delete(hewanId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (ErrorHandler.isUnauthorized(e)) sessionExpired = true
+                deleteError = ErrorHandler.getMessage(e)
+            } finally {
+                isDeleting = false
+            }
+        }
+    }
+
+    fun clearDeleteError() {
+        deleteError = null
     }
 }
