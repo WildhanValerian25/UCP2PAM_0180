@@ -10,6 +10,7 @@ import com.example.ucp2pam_0180.TernakApp
 object PenyediaViewModel {
     val Factory = viewModelFactory {
         initializer { LoginViewModel(aplikasiTernak().container.authRepository) }
+        initializer { RegisterViewModel(aplikasiTernak().container.authRepository) }
     }
 }
 
