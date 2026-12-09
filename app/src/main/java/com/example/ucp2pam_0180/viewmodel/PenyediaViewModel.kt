@@ -10,6 +10,7 @@ import com.example.ucp2pam_0180.TernakApp
 /** Factory tunggal untuk membuat semua ViewModel beserta repository-nya */
 object PenyediaViewModel {
     val Factory = viewModelFactory {
+        initializer { SessionViewModel(aplikasiTernak().container.authRepository) }
         initializer { LoginViewModel(aplikasiTernak().container.authRepository) }
         initializer { RegisterViewModel(aplikasiTernak().container.authRepository) }
         initializer { HomeViewModel(aplikasiTernak().container.hewanRepository) }
